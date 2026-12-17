@@ -1,0 +1,6 @@
+# Ignore live credentials and API keys
+config/config.php
+.env
+*.log
+.DS_Store
+Thumbs.db
