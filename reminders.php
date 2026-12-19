@@ -11,6 +11,7 @@ function mapDocToExpenseCategory(string $docType): string
         'pollution' => 'pollution',
         'fc_permit' => 'fc_permit',
         'road_tax'  => 'road_tax',
+        'emi'       => 'emi',
         'service'   => 'maintenance',
         default     => 'other',
     };
@@ -23,6 +24,7 @@ function docTypeLabel(string $docType): string
         'pollution' => 'Pollution (PUC)',
         'fc_permit' => 'FC / Permit',
         'road_tax'  => 'Road Tax',
+        'emi'       => 'Lorry EMI',
         'service'   => 'Service / Maintenance',
         default     => 'Other',
     };
@@ -122,7 +124,7 @@ foreach ($reminders as $r) {
 $docSpend = (float)$pdo->query("
     SELECT COALESCE(SUM(amount), 0)
     FROM kspv_expenses
-    WHERE category IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance')
+    WHERE category IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance', 'emi')
 ")->fetchColumn();
 
 $pageTitle = 'Lorry Reminders & Document Costs';
@@ -214,7 +216,7 @@ require_once __DIR__ . '/includes/header.php';
                         <td>
                             <div class="d-flex gap-1">
                                 <button type="button" class="btn btn-sm btn-outline-success"
-                                        onclick="openRenewModal(<?= (int)$r['id'] ?>, '<?= e($r['lorry_number']) ?>', '<?= e(docTypeLabel($r['doc_type'])) ?>', '<?= e($r['due_date']) ?>')">
+                                        onclick="openRenewModal(<?= (int)$r['id'] ?>, '<?= e($r['lorry_number']) ?>', '<?= e(docTypeLabel($r['doc_type'])) ?>', '<?= e($r['due_date']) ?>', '<?= e($r['doc_type']) ?>')">
                                     <i class="bi bi-arrow-repeat me-1"></i>Renew & Expense
                                 </button>
                                 <form method="POST" onsubmit="return confirm('Delete this reminder?');" class="d-inline">
@@ -259,6 +261,7 @@ require_once __DIR__ . '/includes/header.php';
                             <option value="pollution">Pollution (PUC)</option>
                             <option value="fc_permit">FC / Permit</option>
                             <option value="road_tax">Road Tax</option>
+                            <option value="emi">Lorry EMI (Monthly)</option>
                             <option value="service">Service / Maintenance</option>
                             <option value="other">Other</option>
                         </select>
@@ -344,14 +347,18 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-function openRenewModal(id, lorry, doc, oldDate) {
+function openRenewModal(id, lorry, doc, oldDate, docType) {
     document.getElementById('renewRemId').value = id;
     document.getElementById('renewLorry').textContent = lorry;
     document.getElementById('renewDoc').textContent = doc;
-    // Suggest +1 year from old due date
+    // Suggest +1 month for Lorry EMI, +1 year for annual documents
     const d = new Date(oldDate);
     if (!isNaN(d.getTime())) {
-        d.setFullYear(d.getFullYear() + 1);
+        if (docType === 'emi') {
+            d.setMonth(d.getMonth() + 1);
+        } else {
+            d.setFullYear(d.getFullYear() + 1);
+        }
         document.getElementById('renewNewDate').value = d.toISOString().split('T')[0];
     }
     new bootstrap.Modal(document.getElementById('renewModal')).show();

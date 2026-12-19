@@ -42,8 +42,8 @@ if ($truckId > 0) $lorryParams[] = $truckId;
 $lorryStmt = $pdo->prepare("
     SELECT tr.lorry_number,
            COALESCE((SELECT SUM(t.total_amount) FROM kspv_trips t WHERE t.truck_id = tr.id AND t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?), 0) AS income,
-           COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category NOT IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance') AND e.expense_date BETWEEN ? AND ?), 0) AS running_exp,
-           COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance') AND e.expense_date BETWEEN ? AND ?), 0) AS doc_exp
+           COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category NOT IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance', 'emi') AND e.expense_date BETWEEN ? AND ?), 0) AS running_exp,
+           COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance', 'emi') AND e.expense_date BETWEEN ? AND ?), 0) AS doc_exp
     FROM kspv_trucks tr
     {$lorryWhere}
     ORDER BY tr.lorry_number
@@ -163,7 +163,7 @@ require_once __DIR__ . '/includes/header.php';
             <h6 class="fw-bold mb-3">Overall Lorry-wise Revenue & Expenses</h6>
             <table class="table table-sm small mb-0">
                 <thead class="table-light">
-                    <tr><th>Lorry</th><th class="text-end">Income</th><th class="text-end">Running</th><th class="text-end">Doc/Maint</th><th class="text-end">Net</th></tr>
+                    <tr><th>Lorry</th><th class="text-end">Income</th><th class="text-end">Running</th><th class="text-end">Doc/EMI/Maint</th><th class="text-end">Net</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($lorryReport as $lr):

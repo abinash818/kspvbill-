@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `kspv_expenses` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `truck_id` INT NOT NULL,
     `trip_id` INT DEFAULT NULL,
-    `category` ENUM('diesel', 'toll', 'maintenance', 'driver_beta', 'commission', 'loading', 'unloading', 'rto', 'insurance', 'pollution', 'fc_permit', 'road_tax', 'other') NOT NULL,
+    `category` ENUM('diesel', 'toll', 'maintenance', 'driver_beta', 'commission', 'loading', 'unloading', 'rto', 'insurance', 'pollution', 'fc_permit', 'road_tax', 'emi', 'other') NOT NULL,
     `amount` DECIMAL(12,2) NOT NULL,
     `notes` VARCHAR(255) DEFAULT NULL,
     `expense_date` DATE NOT NULL,
@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS `kspv_gps_logs` (
 CREATE TABLE IF NOT EXISTS `kspv_truck_reminders` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `truck_id` INT NOT NULL,
-    `doc_type` ENUM('insurance', 'pollution', 'fc_permit', 'road_tax', 'service', 'other') NOT NULL,
+    `doc_type` ENUM('insurance', 'pollution', 'fc_permit', 'road_tax', 'emi', 'service', 'other') NOT NULL,
     `title` VARCHAR(120) DEFAULT NULL,
     `due_date` DATE NOT NULL,
     `last_paid_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00,

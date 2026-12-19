@@ -123,6 +123,7 @@ require_once __DIR__ . '/includes/header.php';
                             <option value="pollution">Pollution (PUC)</option>
                             <option value="fc_permit">FC / Permit</option>
                             <option value="road_tax">Road Tax</option>
+                            <option value="emi">Lorry EMI</option>
                             <option value="maintenance">Maintenance</option>
                             <option value="other">Other</option>
                         </select>
