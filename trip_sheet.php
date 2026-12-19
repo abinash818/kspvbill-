@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $toDate      = $_POST['to_date'] ?? date('Y-m-d');
     $truckId     = (int)($_POST['truck_id'] ?? 0);
     $customerId  = (int)($_POST['customer_id'] ?? 0);
-    $driverId    = (int)($_POST['driver_id'] ?? 0);
+    $driverName  = trim($_POST['driver_name'] ?? '');
     $driver2     = trim($_POST['driver2_name'] ?? '');
     $cleaner     = trim($_POST['cleaner_name'] ?? '');
     $startKm     = (float)($_POST['start_km'] ?? 0);
@@ -87,10 +87,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
     }
 
-    if ($truckId <= 0 || $customerId <= 0 || $driverId <= 0 || empty($validLoads)) {
-        setFlash('danger', 'Please select Lorry, Customer, Driver, and enter at least 1 Load row.');
+    if ($truckId <= 0 || $customerId <= 0 || $driverName === '' || empty($validLoads)) {
+        setFlash('danger', 'Please select Lorry, Customer, enter Driver 1 name, and enter at least 1 Load row.');
         header('Location: trip_sheet.php');
         exit;
+    }
+
+    // Find existing driver by name or auto-create so temporary drivers work seamlessly
+    $drvStmt = $pdo->prepare("SELECT id FROM kspv_users WHERE role = 'driver' AND LOWER(name) = LOWER(?) LIMIT 1");
+    $drvStmt->execute([$driverName]);
+    $driverId = (int)$drvStmt->fetchColumn();
+    if ($driverId <= 0) {
+        $tempPhone = 'DRV-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+        $tempHash  = password_hash('password', PASSWORD_BCRYPT);
+        $pdo->prepare("INSERT INTO kspv_users (name, phone, password_hash, role, is_active) VALUES (?, ?, ?, 'driver', 1)")
+            ->execute([$driverName, $tempPhone, $tempHash]);
+        $driverId = (int)$pdo->lastInsertId();
     }
 
     $gstAmt    = round($totalFreight * ($gstPct / 100), 2);
@@ -251,12 +263,12 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div class="col-md-2">
                 <label class="form-label fw-semibold mb-1">டிரைவர் 1 *</label>
-                <select name="driver_id" class="form-select form-select-sm" required>
-                    <option value="">-- Select --</option>
+                <input type="text" name="driver_name" list="driverSuggestions" class="form-control form-control-sm" placeholder="Type driver name" required>
+                <datalist id="driverSuggestions">
                     <?php foreach ($drivers as $d): ?>
-                        <option value="<?= (int)$d['id'] ?>"><?= e($d['name']) ?></option>
+                        <option value="<?= e($d['name']) ?>">
                     <?php endforeach; ?>
-                </select>
+                </datalist>
             </div>
             <div class="col-md-3">
                 <label class="form-label fw-semibold mb-1">டிரைவர் 2 / கிளீனர்</label>

@@ -102,9 +102,9 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Trips & Billing</h3>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTripModal">
-        <i class="bi bi-plus-lg me-1"></i> Create Trip & Bill
-    </button>
+    <a href="trip_sheet.php" class="btn btn-primary">
+        <i class="bi bi-journal-plus me-1"></i> New Trip Sheet
+    </a>
 </div>
 
 <div class="card p-3">
