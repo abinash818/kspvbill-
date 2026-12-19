@@ -6,72 +6,102 @@ $pdo = getDB();
 
 $fromDate = $_GET['from_date'] ?? date('Y-m-01');
 $toDate   = $_GET['to_date'] ?? date('Y-m-t');
+$truckId  = (int)($_GET['truck_id'] ?? 0);
+
+$allTrucks = $pdo->query("SELECT id, lorry_number FROM kspv_trucks ORDER BY lorry_number")->fetchAll();
+$selectedLorryName = 'All Lorries';
+foreach ($allTrucks as $at) {
+    if ((int)$at['id'] === $truckId) {
+        $selectedLorryName = $at['lorry_number'];
+        break;
+    }
+}
+
+$truckCondTrips = $truckId > 0 ? ' AND truck_id = ?' : '';
+$truckCondT     = $truckId > 0 ? ' AND t.truck_id = ?' : '';
+$truckCondExp   = $truckId > 0 ? ' AND truck_id = ?' : '';
 
 // 1. Summary KPIs
-$sumStmt = $pdo->prepare("SELECT COUNT(*) AS trips, COALESCE(SUM(total_amount),0) AS revenue FROM kspv_trips WHERE trip_status != 'cancelled' AND invoice_date BETWEEN ? AND ?");
-$sumStmt->execute([$fromDate, $toDate]);
+$sumParams = [$fromDate, $toDate];
+if ($truckId > 0) $sumParams[] = $truckId;
+$sumStmt = $pdo->prepare("SELECT COUNT(*) AS trips, COALESCE(SUM(total_amount),0) AS revenue FROM kspv_trips WHERE trip_status != 'cancelled' AND invoice_date BETWEEN ? AND ?{$truckCondTrips}");
+$sumStmt->execute($sumParams);
 $summary = $sumStmt->fetch();
 
-$expSumStmt = $pdo->prepare("SELECT COALESCE(SUM(amount),0) FROM kspv_expenses WHERE expense_date BETWEEN ? AND ?");
-$expSumStmt->execute([$fromDate, $toDate]);
+$expParams = [$fromDate, $toDate];
+if ($truckId > 0) $expParams[] = $truckId;
+$expSumStmt = $pdo->prepare("SELECT COALESCE(SUM(amount),0) FROM kspv_expenses WHERE expense_date BETWEEN ? AND ?{$truckCondExp}");
+$expSumStmt->execute($expParams);
 $totalExpenses = (float)$expSumStmt->fetchColumn();
 $operatingBalance = (float)$summary['revenue'] - $totalExpenses;
 
 // 2. Lorry-wise Income & Expenses (Split Running vs Document/Maintenance)
+$lorryWhere = $truckId > 0 ? 'WHERE tr.id = ?' : '';
+$lorryParams = [$fromDate, $toDate, $fromDate, $toDate, $fromDate, $toDate];
+if ($truckId > 0) $lorryParams[] = $truckId;
 $lorryStmt = $pdo->prepare("
     SELECT tr.lorry_number,
            COALESCE((SELECT SUM(t.total_amount) FROM kspv_trips t WHERE t.truck_id = tr.id AND t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?), 0) AS income,
            COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category NOT IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance') AND e.expense_date BETWEEN ? AND ?), 0) AS running_exp,
            COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.truck_id = tr.id AND e.category IN ('insurance', 'pollution', 'fc_permit', 'road_tax', 'maintenance') AND e.expense_date BETWEEN ? AND ?), 0) AS doc_exp
     FROM kspv_trucks tr
+    {$lorryWhere}
     ORDER BY tr.lorry_number
 ");
-$lorryStmt->execute([$fromDate, $toDate, $fromDate, $toDate, $fromDate, $toDate]);
+$lorryStmt->execute($lorryParams);
 $lorryReport = $lorryStmt->fetchAll();
 
 // 3. Trip-wise Profit
+$tpParams = [$fromDate, $toDate];
+if ($truckId > 0) $tpParams[] = $truckId;
 $tripProfitStmt = $pdo->prepare("
     SELECT t.invoice_number, t.invoice_date, t.from_place, t.to_place, t.total_amount, tr.lorry_number,
            COALESCE((SELECT SUM(e.amount) FROM kspv_expenses e WHERE e.trip_id = t.id), 0) AS trip_expense
     FROM kspv_trips t
     JOIN kspv_trucks tr ON tr.id = t.truck_id
-    WHERE t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?
+    WHERE t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?{$truckCondT}
     ORDER BY t.id DESC
 ");
-$tripProfitStmt->execute([$fromDate, $toDate]);
+$tripProfitStmt->execute($tpParams);
 $tripProfits = $tripProfitStmt->fetchAll();
 
 // 4. Customer-wise Pending Amount
-$custPending = $pdo->query("
+$cpStmt = $pdo->prepare("
     SELECT c.name, c.phone, COALESCE(SUM(t.balance_amount), 0) AS pending
     FROM kspv_customers c
     JOIN kspv_trips t ON t.customer_id = c.id
-    WHERE t.trip_status != 'cancelled'
+    WHERE t.trip_status != 'cancelled'{$truckCondT}
     GROUP BY c.id
     HAVING pending > 0
     ORDER BY pending DESC
-")->fetchAll();
+");
+$cpStmt->execute($truckId > 0 ? [$truckId] : []);
+$custPending = $cpStmt->fetchAll();
 
 // 5. Driver-wise Trips
+$drParams = [$fromDate, $toDate];
+if ($truckId > 0) $drParams[] = $truckId;
 $driverStmt = $pdo->prepare("
     SELECT u.name, COUNT(t.id) AS trip_count
     FROM kspv_users u
-    LEFT JOIN kspv_trips t ON t.driver_id = u.id AND t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?
+    LEFT JOIN kspv_trips t ON t.driver_id = u.id AND t.trip_status != 'cancelled' AND t.invoice_date BETWEEN ? AND ?{$truckCondT}
     WHERE u.role = 'driver'
     GROUP BY u.id
     ORDER BY trip_count DESC
 ");
-$driverStmt->execute([$fromDate, $toDate]);
+$driverStmt->execute($drParams);
 $driverTrips = $driverStmt->fetchAll();
 
 // 6. Expense Breakdown (Diesel, Toll, Maintenance)
+$catParams = [$fromDate, $toDate];
+if ($truckId > 0) $catParams[] = $truckId;
 $catStmt = $pdo->prepare("
     SELECT category, COALESCE(SUM(amount), 0) AS total
     FROM kspv_expenses
-    WHERE expense_date BETWEEN ? AND ?
+    WHERE expense_date BETWEEN ? AND ?{$truckCondExp}
     GROUP BY category
 ");
-$catStmt->execute([$fromDate, $toDate]);
+$catStmt->execute($catParams);
 $expenseCats = $catStmt->fetchAll();
 
 $pageTitle = 'Company Reports';
@@ -81,14 +111,20 @@ require_once __DIR__ . '/includes/header.php';
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
         <h3 class="fw-bold mb-0"><i class="bi bi-bar-chart-line text-primary me-2"></i>Company Reports</h3>
-        <small class="text-muted"><?= e($fromDate) ?> to <?= e($toDate) ?></small>
+        <small class="text-muted">Lorry: <strong><?= e($selectedLorryName) ?></strong> | <?= e($fromDate) ?> to <?= e($toDate) ?></small>
     </div>
-    <form method="GET" class="d-flex gap-2 align-items-center no-print">
-        <input type="date" name="from_date" class="form-control form-control-sm" value="<?= e($fromDate) ?>">
+    <form method="GET" class="d-flex flex-wrap gap-2 align-items-center no-print">
+        <select name="truck_id" class="form-select form-select-sm" style="width:auto;">
+            <option value="0">All Lorries</option>
+            <?php foreach ($allTrucks as $at): ?>
+                <option value="<?= (int)$at['id'] ?>" <?= (int)$at['id'] === $truckId ? 'selected' : '' ?>><?= e($at['lorry_number']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input type="date" name="from_date" class="form-control form-control-sm" style="width:auto;" value="<?= e($fromDate) ?>">
         <span class="small">to</span>
-        <input type="date" name="to_date" class="form-control form-control-sm" value="<?= e($toDate) ?>">
+        <input type="date" name="to_date" class="form-control form-control-sm" style="width:auto;" value="<?= e($toDate) ?>">
         <button class="btn btn-primary btn-sm">Filter</button>
-        <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer"></i></button>
+        <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer"></i> Print / PDF</button>
     </form>
 </div>
 
