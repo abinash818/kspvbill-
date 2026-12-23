@@ -60,10 +60,13 @@ require_once __DIR__ . '/includes/header.php';
 <div class="card p-4 bg-white" style="max-width: 850px; margin: 0 auto; border: 1px solid #cbd5e1;">
     <!-- Company Header -->
     <div class="row border-bottom pb-3 mb-3 align-items-center">
-        <div class="col-8">
-            <h3 class="fw-bold text-uppercase mb-1"><?= e(COMPANY_NAME) ?></h3>
-            <div class="small text-muted"><?= e(COMPANY_ADDRESS) ?></div>
-            <div class="small text-muted">Phone: <?= e(COMPANY_PHONE) ?> | GSTIN: <?= e(COMPANY_GST) ?></div>
+        <div class="col-8 d-flex align-items-center gap-3">
+            <img src="assets/logo.jpg" alt="<?= e(COMPANY_NAME) ?>" style="height: 56px; width: 56px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;">
+            <div>
+                <h3 class="fw-bold text-uppercase mb-1"><?= e(COMPANY_NAME) ?></h3>
+                <div class="small text-muted"><?= e(COMPANY_ADDRESS) ?></div>
+                <div class="small text-muted">Phone: <?= e(COMPANY_PHONE) ?> | GSTIN: <?= e(COMPANY_GST) ?></div>
+            </div>
         </div>
         <div class="col-4 text-end">
             <span class="badge bg-dark fs-6 px-3 py-2">TRANSPORT BILL / LR</span>

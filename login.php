@@ -45,6 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — <?= e(APP_NAME) ?></title>
+    <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+    <link rel="apple-touch-icon" href="assets/logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -98,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="login-card p-4 p-md-5">
                 <div class="text-center mb-4">
                     <div class="mb-3">
-                        <span class="brand-bars"><span></span><span></span><span></span></span>
+                        <img src="assets/logo.jpg" alt="<?= e(APP_NAME) ?>" style="height: 72px; width: 72px; object-fit: cover; border-radius: 16px; border: 1px solid #E8E5DC; box-shadow: 0 6px 18px rgba(0,0,0,0.08);">
                     </div>
                     <h4 class="fw-bold mb-1"><?= e(APP_NAME) ?></h4>
                     <p class="text-muted small mb-0">Transport Billing & Fleet Portal</p>

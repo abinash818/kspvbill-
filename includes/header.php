@@ -9,6 +9,8 @@ $flash = getFlash();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle ?? APP_NAME) ?> — <?= e(APP_NAME) ?></title>
+    <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+    <link rel="apple-touch-icon" href="assets/logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -224,7 +226,7 @@ $flash = getFlash();
 <header class="top-navbar no-print">
     <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-lg-4">
         <a href="<?= in_array($user['role'], ['admin', 'manager'], true) ? 'index.php' : 'driver_trips.php' ?>" class="brand-logo">
-            <span class="brand-bars"><span></span><span></span><span></span></span>
+            <img src="assets/logo.jpg" alt="<?= e(APP_NAME) ?>" style="height: 36px; width: 36px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-warm);">
             <span><?= e(APP_NAME) ?></span>
         </a>
 
