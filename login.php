@@ -45,27 +45,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — <?= e(APP_NAME) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        body { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); min-height: 100vh; display: flex; align-items: center; }
+        body {
+            background: #F7F6F2;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .login-card {
+            background: #FFFFFF;
+            border: 1px solid #E8E5DC;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(24, 24, 27, 0.06);
+            animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .brand-bars { display: inline-flex; gap: 4px; }
+        .brand-bars span {
+            display: block; width: 8px; height: 28px;
+            background: #F97316; border-radius: 3px; transform: skewX(-18deg);
+        }
+        .btn-orange {
+            background: #F97316; border-color: #F97316; color: #fff;
+            border-radius: 12px; transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+        }
+        .btn-orange:hover {
+            background: #EA580C; border-color: #EA580C; color: #fff;
+            transform: translateY(-1px);
+        }
+        .form-control {
+            border-color: #E8E5DC; border-radius: 10px; padding: 10px 14px;
+        }
+        .form-control:focus {
+            border-color: #F97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-5 col-lg-4">
-            <div class="card shadow-lg border-0 rounded-4 p-4">
+            <div class="login-card p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex p-3 mb-2">
-                        <i class="bi bi-truck fs-1"></i>
+                    <div class="mb-3">
+                        <span class="brand-bars"><span></span><span></span><span></span></span>
                     </div>
                     <h4 class="fw-bold mb-1"><?= e(APP_NAME) ?></h4>
                     <p class="text-muted small mb-0">Transport Billing & Fleet Portal</p>
                 </div>
 
                 <?php if ($error): ?>
-                    <div class="alert alert-danger py-2 small"><?= e($error) ?></div>
+                    <div class="alert alert-danger py-2 small rounded-3"><?= e($error) ?></div>
                 <?php endif; ?>
 
                 <form method="POST">
@@ -74,23 +114,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="form-label small fw-semibold">Phone Number or Email</label>
                         <input type="text" name="login" class="form-control" placeholder="e.g. 9999999999" required autofocus>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label small fw-semibold">Password</label>
                         <input type="password" name="password" class="form-control" placeholder="••••••••" required>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    <button type="submit" class="btn btn-orange w-100 fw-bold py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                     </button>
                 </form>
-
-                <div class="mt-4 pt-3 border-top text-muted small">
-                    <div><strong>Demo Admin:</strong> <code>9999999999</code> / <code>password</code></div>
-                    <div><strong>Demo Driver:</strong> <code>9777777777</code> / <code>password</code></div>
-                </div>
             </div>
         </div>
     </div>
 </div>
 </body>
 </html>
-
